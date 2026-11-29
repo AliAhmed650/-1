@@ -103,7 +103,7 @@ var S=[
 ];
 // flatten with timing
 var Q=[],T=0;
-S.forEach(function(sc,si){sc.start=T;sc.L.forEach(function(l,li){var d=Math.max(2.2,l[1].length*0.075+0.8);Q.push({s:si,w:l[0],x:l[1],d:d,at:T,first:li===0});T+=d;});sc.end=T;});
+S.forEach(function(sc,si){sc.start=T;sc.L.forEach(function(l,li){var d=Math.max(3.2,l[1].length*0.115+1.4);Q.push({s:si,w:l[0],x:l[1],d:d,at:T,first:li===0});T+=d;});sc.end=T;});
 var TOTAL=T,idx=0,playing=false,sound=true,timer=null,voice=null,elapsed=0;
 var $=function(i){return document.getElementById(i)};
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
@@ -119,7 +119,7 @@ function show(i){
 function speak(q){
  if(!sound||!window.speechSynthesis)return;
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(q.x);u.lang=voice?voice.lang:"ar-EG";if(voice)u.voice=voice;
- var pitch={k:.7,s:1.25,a:1.1,l:1.45};u.pitch=pitch[q.w]||1;u.rate=.95;speechSynthesis.speak(u);}catch(e){}
+ var pitch={k:.7,s:1.25,a:1.1,l:1.45};u.pitch=pitch[q.w]||1;u.rate=.88;speechSynthesis.speak(u);}catch(e){}
 }
 function run(){
  clearTimeout(timer);if(!playing)return;
