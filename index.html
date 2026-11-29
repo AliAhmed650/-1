@@ -104,7 +104,7 @@ var S=[
 // flatten with timing
 var Q=[],T=0;
 S.forEach(function(sc,si){sc.start=T;sc.L.forEach(function(l,li){var d=Math.max(3.2,l[1].length*0.115+1.4);Q.push({s:si,w:l[0],x:l[1],d:d,at:T,first:li===0});T+=d;});sc.end=T;});
-var TOTAL=T,idx=0,playing=false,sound=true,timer=null,voice=null,elapsed=0;
+var tok=0,TOTAL=T,idx=0,playing=false,sound=true,timer=null,voice=null,elapsed=0;
 var $=function(i){return document.getElementById(i)};
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 function pickVoice(){var v=window.speechSynthesis?speechSynthesis.getVoices():[];voice=v.find(function(x){return /^ar-EG/i.test(x.lang)})||v.find(function(x){return /^ar/i.test(x.lang)})||null;var vs=document.getElementById("vstat");if(vs)vs.textContent=!window.speechSynthesis?"⚠️ المتصفح ده مبيدعمش الصوت. افتح الصفحة في Chrome أو Safari.":voice?"✅ لقيت صوت عربي: "+voice.name:"⚠️ مفيش صوت عربي متثبّت على جهازك، علشان كده مفيش صوت. ثبّت صوت عربي من إعدادات الجهاز (Text-to-speech) وافتح الصفحة في تبويب لوحده."}
@@ -116,17 +116,17 @@ function show(i){
  $("sub").innerHTML="<span><b>"+C[q.w].n+":</b>"+q.x+"</span>";
  $("fill").style.width=(q.at/TOTAL*100)+"%";$("time").textContent=fmt(q.at)+" / "+fmt(TOTAL);
 }
-function speak(q){
- if(!sound||!window.speechSynthesis)return;
- try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(q.x);u.lang=voice?voice.lang:"ar-EG";if(voice)u.voice=voice;
- var pitch={k:.7,s:1.25,a:1.1,l:1.45};u.pitch=pitch[q.w]||1;u.rate=.88;speechSynthesis.speak(u);}catch(e){}
+function speak(q,onend,onerr){
+ if(!sound||!window.speechSynthesis||!voice)return false;
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(q.x);u.lang=voice.lang;u.voice=voice;u.onend=onend;u.onerror=onerr;
+ var pitch={k:.7,s:1.25,a:1.1,l:1.45};u.pitch=pitch[q.w]||1;u.rate=.88;speechSynthesis.speak(u);return true}catch(e){return false}
 }
 function run(){
  clearTimeout(timer);if(!playing)return;
- show(idx);speak(Q[idx]);
- timer=setTimeout(function(){
-  if(idx<Q.length-1){idx++;run()}else{finish()}
- },Q[idx].d*1000);
+ show(idx);var q=Q[idx],my=++tok,done=false;
+ function go(ms){if(done||my!==tok)return;done=true;clearTimeout(timer);timer=setTimeout(function(){if(my===tok&&playing){if(idx<Q.length-1){idx++;run()}else{finish()}}},ms)}
+ var ok=speak(q,function(){go(600)},function(){go(600)});
+ timer=setTimeout(function(){go(0)},ok?q.d*3000+8000:q.d*1000);
 }
 function finish(){playing=false;$("play").textContent="↺ إعادة";idx=Q.length-1;$("c-"+Q[idx].w).classList.remove("on");$("fill").style.width="100%";$("time").textContent=fmt(TOTAL)+" / "+fmt(TOTAL)}
 function stop(){playing=false;clearTimeout(timer);if(window.speechSynthesis)speechSynthesis.cancel();$("play").textContent="▶ تشغيل"}
