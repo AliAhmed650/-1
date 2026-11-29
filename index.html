@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التعليم الأخضر الرقمي - فيديو كرتوني</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3faf3;--ink:#12402b;--card:#ffffff;--acc:#f7b928;--g:#1f8a4c;--line:#cfe6d5;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2a1c;--ink:#e8f6ec;--card:#16392a;--line:#2b5a41;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,Arial,sans-serif}
+body{padding:env(safe-area-inset-top,0px) 12px env(safe-area-inset-bottom,0px);display:flex;justify-content:center}
+.wrap{width:100%;max-width:860px;padding:12px 0}
+.stage{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#bfe8c9,#e9f7d8);border:3px solid var(--g)}
+.stage.s2{background:linear-gradient(180deg,#bfe3f5,#e6f6e0)}
+.stage.s3{background:linear-gradient(180deg,#f9e7b0,#e5f4cf)}
+.stage.s4{background:linear-gradient(180deg,#d5ecc0,#c2e8d2)}
+.stage.s5{background:linear-gradient(180deg,#e0d4f5,#d9f0dc)}
+.stage.s6{background:linear-gradient(180deg,#bfe8c9,#9fd8b0)}
+.stage.s7{background:linear-gradient(180deg,#a6dfba,#7cc79a)}
+.floor{position:absolute;inset:auto 0 0 0;height:22%;background:#8cc98d;opacity:.7}
+.title{position:absolute;top:3%;inset-inline:0;text-align:center;font-weight:900;font-size:clamp(14px,3.2vw,26px);color:#12402b}
+.chars{position:absolute;inset:auto 0 9% 0;display:flex;justify-content:space-around;align-items:flex-end;padding:0 4%}
+.ch{display:flex;flex-direction:column;align-items:center;width:22%;transition:transform .25s}
+.ch svg{width:100%;height:auto}
+.ch .nm{font-weight:700;font-size:clamp(10px,1.8vw,15px);background:#fff;color:#12402b;border-radius:20px;padding:1px 10px;margin-top:2px}
+.ch.on{transform:translateY(-6%) scale(1.08)}
+.ch:not(.on){opacity:.82}
+.ch.on .mouth{animation:talk .22s infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
+.mouth{transform-origin:50% 50%;transform-box:fill-box}
+.sub{position:absolute;inset:auto 3% 2% 3%;background:rgba(18,64,43,.92);color:#fff;border-radius:12px;padding:8px 14px;font-size:clamp(13px,2.5vw,21px);font-weight:700;line-height:1.5;text-align:center;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+.sub b{color:var(--acc);margin-inline-end:8px}
+.bubble{position:absolute;top:14%;inset-inline:6%;font-size:clamp(28px,7vw,60px);text-align:center;filter:drop-shadow(0 3px 2px rgba(0,0,0,.15))}
+.bar{height:8px;background:var(--line);border-radius:6px;margin:12px 0;cursor:pointer;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--g)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:2px solid var(--g);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 16px;cursor:pointer}
+button.p{background:var(--g);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.t{margin-inline-start:auto;font-weight:700}
+.note{font-size:13px;opacity:.8;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="stage" id="stage">
+  <div class="title" id="title"></div>
+  <div class="bubble" id="bub"></div>
+  <div class="floor"></div>
+  <div class="chars" id="chars"></div>
+  <div class="sub" id="sub">اضغط تشغيل لبدء الفيديو</div>
+</div>
+<div class="bar" id="bar"><i id="fill"></i></div>
+<div class="ctl">
+  <button class="p" id="play">▶ تشغيل</button>
+  <button id="prev">المشهد السابق</button>
+  <button id="next">المشهد التالي</button>
+  <button id="snd">🔊 الصوت: شغال</button>
+  <span class="t" id="time">0:00 / 5:00</span>
+</div>
+<div class="note" id="vstat"></div>
+<div class="note">الصوت بيعتمد على الأصوات العربية المتاحة في جهازك. لو مفيش صوت، الفيديو بيكمل بالترجمة بنفس التوقيت.</div>
+</div>
+<script>
+var C={
+ k:{n:"بابا كريم",skin:"#e8b48a",hair:"#3b2a20",cl:"#2d6fb3",type:"man"},
+ s:{n:"ماما سلمى",skin:"#efc09b",hair:"#5a2d1c",cl:"#c2467a",type:"woman"},
+ a:{n:"أحمد",skin:"#e8b48a",hair:"#2a1d16",cl:"#f08a24",type:"boy"},
+ l:{n:"ليلى",skin:"#efc09b",hair:"#6b3a1e",cl:"#8e5bd0",type:"girl"}
+};
+function face(c){
+ var h=c.type==="man"?'<path d="M30 42 Q30 14 60 14 Q90 14 90 42 Q75 28 60 28 Q45 28 30 42Z" fill="'+c.hair+'"/>':
+ c.type==="woman"?'<path d="M24 80 Q18 14 60 14 Q102 14 96 80 Q90 36 60 30 Q30 36 24 80Z" fill="'+c.hair+'"/>':
+ c.type==="boy"?'<path d="M32 40 Q34 16 60 16 Q86 16 88 40 Q70 30 60 32 Q48 30 32 40Z" fill="'+c.hair+'"/>':
+ '<path d="M26 74 Q22 14 60 14 Q98 14 94 74 Q88 34 60 30 Q32 34 26 74Z" fill="'+c.hair+'"/><circle cx="26" cy="72" r="7" fill="#f7b928"/><circle cx="94" cy="72" r="7" fill="#f7b928"/>';
+ var extra=c.type==="man"?'<path d="M44 74 Q60 86 76 74" stroke="'+c.hair+'" stroke-width="5" fill="none"/>':'';
+ return '<svg viewBox="0 0 120 190"><rect x="26" y="108" width="68" height="78" rx="26" fill="'+c.cl+'"/><rect x="50" y="96" width="20" height="18" fill="'+c.skin+'"/><circle cx="60" cy="56" r="38" fill="'+c.skin+'"/>'+h+
+ '<circle cx="46" cy="54" r="5" fill="#222"/><circle cx="74" cy="54" r="5" fill="#222"/><circle cx="48" cy="52" r="1.6" fill="#fff"/><circle cx="76" cy="52" r="1.6" fill="#fff"/>'+
+ '<circle cx="38" cy="68" r="6" fill="#f08a8a" opacity=".5"/><circle cx="82" cy="68" r="6" fill="#f08a8a" opacity=".5"/>'+extra+
+ '<ellipse class="mouth" cx="60" cy="74" rx="9" ry="6" fill="#8a2a2a"/></svg>';
+}
+var chars=document.getElementById("chars");
+Object.keys(C).forEach(function(id){
+ var d=document.createElement("div");d.className="ch";d.id="c-"+id;d.innerHTML=face(C[id])+'<span class="nm">'+C[id].n+'</span>';chars.appendChild(d);
+});
+var S=[
+{t:"المقدمة",e:"📱🌱",b:1,L:[
+["l","أحمد! إنت بتلعب إيه؟"],["a","دي لعبة بتعلّمني أفرز الزبالة. شوفي، الورق مع الورق!"],["k","برافو يا أحمد! عارفين إن اللي بتعمله ده اسمه التعليم الأخضر الرقمي؟"],["l","إيه ده؟ اسمه حلو أوي!"]]},
+{t:"يعني إيه التعليم الأخضر الرقمي؟",e:"📚 + 🌳 + 💻",b:2,L:[
+["k","تعالوا نفهمها كلمة كلمة. تعليم يعني نتعلم حاجات جديدة ومفيدة."],["l","وأخضر؟"],["k","زي لون الشجر، ويعني أي حاجة بتحافظ على البيئة."],["a","ورقمي يعني التابلت والكمبيوتر والإنترنت!"],["k","بالظبط! يعني بنتعلم نحافظ على البيئة بالتكنولوجيا."],["s","وفي حاجتين مهمين. الأولى إننا نتعلم عن البيئة بالتكنولوجيا، زي فيديو عن المية، أو قصة إلكترونية عن الشجرة."],["l","والتانية؟"],["s","إننا نستخدم الأجهزة نفسها بطريقة صديقة للبيئة، زي ما نطفي الجهاز ونفصل الشاحن لما نخلص."],["a","وأنا لما خلصت اللعبة قفلت التابلت وفصلت الشاحن كمان!"],["k","وده مهم لأن الأرض بيتنا الكبير، والمية النضيفة مش كتير، والعادات الحلوة اللي بنتعلمها صغيرين بتفضل معانا لما نكبر."]]},
+{t:"المفاهيم الأساسية",e:"🌍💧♻️",b:3,L:[
+["s","البيئة هي كل اللي حوالينا: الهوا والمية والتربة والشجر والحيوانات والناس."],["l","يعني الحديقة والفصل بتوعنا جزء منها!"],["s","صح. وفيه الموارد الطبيعية، يعني اللي الطبيعة بتدّيهولنا، زي المية والهوا والشمس."],["a","وإيه هي الاستدامة؟"],["k","إننا نستخدم موارد الأرض بحكمة النهارده، عشان تفضل موجودة للأطفال اللي هييجوا بعدنا."],["s","وده محتاج ترشيد الاستهلاك: نستخدم المية والكهربا والورق على قد احتياجنا بس."],["l","زي ما أقفل الحنفية وأنا بغسل سناني!"],["a","وأطفي النور لما أخرج!"],["k","وفيه قاعدة تتحفظ: قلّل، أعد الاستخدام، دوّر. نقلل اللي بنشتريه، ونستخدم الحاجة أكتر من مرة، ونفرز القديم عشان يتحول لجديد."],["l","يعني علبة قديمة نحط فيها الأقلام!"],["s","برافو! وإعادة التدوير يعني نحوّل الورق والبلاستيك والزجاج لحاجات جديدة بدل ما نرميهم."],["k","والطاقة النظيفة بتيجي من الشمس والرياح، وبتقلل التلوث."],["s","والتلوث هو أي حاجة بتضر الهوا أو المية أو التربة، زي رمي الزبالة في الشارع."],["a","وفيه النفايات الإلكترونية، زي الموبايل والشاحن الخربانين. لازم نسلمهم لمكان تدوير."],["k","وكل تصرف بنعمله بيسيب بصمة بيئية. وكل ما تصرفاتنا تبقى أحسن، بصمتنا بتبقى أخف."]]},
+{t:"المجالات اللي بتجمعها الفكرة",e:"🌱🔋🌬️",b:4,L:[
+["l","بابا، هو التعليم الأخضر الرقمي حاجة واحدة؟"],["k","لا، بيجمع مجالات كتير بتكمّل بعض."],["s","فيه التربية البيئية، يعني نحب الطبيعة ونفهمها، زي ما نزرع نبتة صغيرة ونتابعها."],["a","وفيه التكنولوجيا والتعليم الرقمي، زي لعبتي بالظبط."],["k","وفيه ترشيد الطاقة والموارد، وإعادة التدوير، والطاقة النظيفة زي الشمس والرياح."],["l","وأنا عملت مجسم طاحونة هوا في المدرسة!"],["s","وفيه السلوك والقيم الإيجابية، إنك تبقى قدوة لصحابك."],["a","ده اللي عملته امبارح لما فكّرت صاحبي يرمي الزبالة في مكانها!"],["k","وكل ده بيوصلنا للتنمية المستدامة: أرض أحسن للأجيال الجاية."]]},
+{t:"إحنا عايزين نوصل لإيه؟",e:"🎯",b:5,L:[
+["s","عايزين الطفل بعد النشاط يقدر على تلات حاجات."],["k","يعرف: يعني إيه بيئة وإعادة تدوير، وإن المية والهوا والشجر مهمين لحياتنا."],["a","ويعمل: يقفل الحنفية، ويفرز الزبالة، ويستخدم الأجهزة صح."],["l","ويحب ويهتم: يحب الطبيعة والحيوانات، ويحس إنه مسؤول عن نضافة بيئته."],["s","والهدف الكبير إننا ننشّئ طفل بيحب بيئته ويحافظ عليها، ويستخدم التكنولوجيا بذكاء ومسؤولية."]]},
+{t:"عادات الحارس الأخضر الصغير",e:"🛡️🌿",b:6,L:[
+["l","أقفل الحنفية كويس، وأستخدم المية على قد احتياجي."],["a","أطفي النور والأجهزة لما مبحتاجهاش، وأفصل الشاحن."],["l","أقرا من الكتب والقصص الإلكترونية، وأستخدم الورق على قد الحاجة."],["a","أفرز الزبالة: ورق مع ورق، وبلاستيك مع بلاستيك."],["l","وأحافظ على جهازي، وأسلّم القديم لمكان التدوير."]]},
+{t:"الختام",e:"🌍😊",b:7,L:[
+["k","يلا نقولها كلنا مع بعض!"],["s","أتعلّم بالتكنولوجيا، وأحافظ على البيئة، وأستخدم الأجهزة بذكاء!"],["a","شكراً إنكم كنتم معانا!"],["l","وخلّيكم دايماً حراس خضر صغيرين!"]]}
+];
+// flatten with timing
+var Q=[],T=0;
+S.forEach(function(sc,si){sc.start=T;sc.L.forEach(function(l,li){var d=Math.max(2.2,l[1].length*0.075+0.8);Q.push({s:si,w:l[0],x:l[1],d:d,at:T,first:li===0});T+=d;});sc.end=T;});
+var TOTAL=T,idx=0,playing=false,sound=true,timer=null,voice=null,elapsed=0;
+var $=function(i){return document.getElementById(i)};
+function fmt(s){s=Math.round(s);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function pickVoice(){var v=window.speechSynthesis?speechSynthesis.getVoices():[];voice=v.find(function(x){return /^ar-EG/i.test(x.lang)})||v.find(function(x){return /^ar/i.test(x.lang)})||null;var vs=document.getElementById("vstat");if(vs)vs.textContent=!window.speechSynthesis?"⚠️ المتصفح ده مبيدعمش الصوت. افتح الصفحة في Chrome أو Safari.":voice?"✅ لقيت صوت عربي: "+voice.name:"⚠️ مفيش صوت عربي متثبّت على جهازك، علشان كده مفيش صوت. ثبّت صوت عربي من إعدادات الجهاز (Text-to-speech) وافتح الصفحة في تبويب لوحده."}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function show(i){
+ var q=Q[i],sc=S[q.s];idx=i;
+ $("stage").className="stage s"+sc.b;$("title").textContent=sc.t;$("bub").textContent=sc.e;
+ Object.keys(C).forEach(function(id){$("c-"+id).classList.toggle("on",id===q.w)});
+ $("sub").innerHTML="<span><b>"+C[q.w].n+":</b>"+q.x+"</span>";
+ $("fill").style.width=(q.at/TOTAL*100)+"%";$("time").textContent=fmt(q.at)+" / "+fmt(TOTAL);
+}
+function speak(q){
+ if(!sound||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(q.x);u.lang=voice?voice.lang:"ar-EG";if(voice)u.voice=voice;
+ var pitch={k:.7,s:1.25,a:1.1,l:1.45};u.pitch=pitch[q.w]||1;u.rate=.95;speechSynthesis.speak(u);}catch(e){}
+}
+function run(){
+ clearTimeout(timer);if(!playing)return;
+ show(idx);speak(Q[idx]);
+ timer=setTimeout(function(){
+  if(idx<Q.length-1){idx++;run()}else{finish()}
+ },Q[idx].d*1000);
+}
+function finish(){playing=false;$("play").textContent="↺ إعادة";idx=Q.length-1;$("c-"+Q[idx].w).classList.remove("on");$("fill").style.width="100%";$("time").textContent=fmt(TOTAL)+" / "+fmt(TOTAL)}
+function stop(){playing=false;clearTimeout(timer);if(window.speechSynthesis)speechSynthesis.cancel();$("play").textContent="▶ تشغيل"}
+$("play").onclick=function(){
+ if(playing){stop();return}
+ if(idx>=Q.length-1&&$("play").textContent.indexOf("إعادة")>-1)idx=0;
+ playing=true;$("play").textContent="⏸ إيقاف مؤقت";run();
+};
+function jump(i){i=Math.max(0,Math.min(Q.length-1,i));idx=i;if(playing)run();else show(i)}
+function sceneStart(s){for(var i=0;i<Q.length;i++)if(Q[i].s===s&&Q[i].first)return i;return 0}
+$("next").onclick=function(){jump(sceneStart(Math.min(S.length-1,Q[idx].s+1)))};
+$("prev").onclick=function(){var s=Q[idx].s;jump(sceneStart(idx===sceneStart(s)?Math.max(0,s-1):s))};
+$("snd").onclick=function(){sound=!sound;this.textContent=sound?"🔊 الصوت: شغال":"🔇 الصوت: مقفول";if(!sound&&window.speechSynthesis)speechSynthesis.cancel()};
+$("bar").onclick=function(e){var r=this.getBoundingClientRect();var p=(r.right-e.clientX)/r.width;var t=p*TOTAL;var i=0;for(;i<Q.length-1;i++)if(Q[i].at+Q[i].d>t)break;jump(i)};
+show(0);$("sub").textContent="اضغط تشغيل لبدء الفيديو";
+</script>
+</body>
+</html>
